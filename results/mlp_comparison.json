@@ -1,0 +1,30 @@
+{
+  "Baseline MLP": {
+    "epochs": 15,
+    "trainable_parameters": 101770,
+    "best_validation_loss": 0.08523529599110286,
+    "best_validation_loss_epoch": 7,
+    "validation_accuracy_at_best_loss": 0.976,
+    "generalization_gap_at_best_loss": 0.012685185185185244,
+    "best_validation_accuracy": 0.9768333333333333,
+    "best_validation_accuracy_epoch": 14,
+    "final_train_loss": 0.009318521944599019,
+    "final_validation_loss": 0.10059276055296262,
+    "final_train_accuracy": 0.9974444444444445,
+    "final_validation_accuracy": 0.9751666666666666
+  },
+  "Improved MLP": {
+    "epochs": 15,
+    "trainable_parameters": 235914,
+    "best_validation_loss": 0.0665958673308293,
+    "best_validation_loss_epoch": 12,
+    "validation_accuracy_at_best_loss": 0.9838333333333333,
+    "generalization_gap_at_best_loss": 9.259259259253305e-05,
+    "best_validation_accuracy": 0.9838333333333333,
+    "best_validation_accuracy_epoch": 12,
+    "final_train_loss": 0.03916169768185527,
+    "final_validation_loss": 0.07308522947629292,
+    "final_train_accuracy": 0.9866851851851852,
+    "final_validation_accuracy": 0.98
+  }
+}
