@@ -43,7 +43,7 @@ def load_checkpoint(
     checkpoint_path: Path,
     device: torch.device,
 ) -> dict[str, Any]:
-    """Load the model weights and checkpoint metadata without changing weights."""
+    """Load the saved model weights and checkpoint metadata."""
     if not checkpoint_path.is_file():
         raise FileNotFoundError(f"Model checkpoint not found: {checkpoint_path}")
     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=True)
@@ -119,7 +119,7 @@ def evaluate_model(
 
 
 def calculate_metrics(y_true: list[int], y_predicted: list[int]) -> dict[str, Any]:
-    """Calculate aggregate, per-class, and report-form classification metrics."""
+    """Calculate overall and per-digit classification metrics."""
     precision, recall, f1, support = precision_recall_fscore_support(
         y_true,
         y_predicted,
@@ -137,15 +137,33 @@ def calculate_metrics(y_true: list[int], y_predicted: list[int]) -> dict[str, An
     }
     return {
         "accuracy": float(accuracy_score(y_true, y_predicted)),
-        "macro_precision": float(precision_score(
-            y_true, y_predicted, labels=CLASS_LABELS, average="macro", zero_division=0
-        )),
-        "macro_recall": float(recall_score(
-            y_true, y_predicted, labels=CLASS_LABELS, average="macro", zero_division=0
-        )),
-        "macro_f1_score": float(f1_score(
-            y_true, y_predicted, labels=CLASS_LABELS, average="macro", zero_division=0
-        )),
+        "macro_precision": float(
+            precision_score(
+                y_true,
+                y_predicted,
+                labels=CLASS_LABELS,
+                average="macro",
+                zero_division=0,
+            )
+        ),
+        "macro_recall": float(
+            recall_score(
+                y_true,
+                y_predicted,
+                labels=CLASS_LABELS,
+                average="macro",
+                zero_division=0,
+            )
+        ),
+        "macro_f1_score": float(
+            f1_score(
+                y_true,
+                y_predicted,
+                labels=CLASS_LABELS,
+                average="macro",
+                zero_division=0,
+            )
+        ),
         "per_class": per_class,
         "confusion_matrix": confusion_matrix(
             y_true, y_predicted, labels=CLASS_LABELS
@@ -308,9 +326,7 @@ def main() -> None:
             prediction_path,
         )
 
-        model_validation = previous_validation[
-            "Baseline MLP" if model_key == "baseline" else "Improved MLP"
-        ]
+        model_validation = previous_validation[display_name]
         parameter_count = sum(parameter.numel() for parameter in model.parameters())
         model_result = {
             "checkpoint": str(checkpoint_path),

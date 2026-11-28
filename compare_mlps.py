@@ -6,7 +6,11 @@ import json
 from pathlib import Path
 from typing import Any
 
+import matplotlib
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from PIL import Image
 
 from models import BaselineMLP, ImprovedMLP
 
@@ -54,22 +58,73 @@ def summarize(history: list[dict[str, Any]], parameter_count: int) -> dict[str, 
 
 def plot_histories(histories: dict[str, list[dict[str, Any]]]) -> None:
     for metric, ylabel, filename in (
-        ("loss", "Cross-entropy loss", "mlp_loss_curves.png"),
-        ("accuracy", "Accuracy", "mlp_accuracy_curves.png"),
+        ("loss", "Cross-entropy loss", "mlp_loss_side_by_side.png"),
+        ("accuracy", "Accuracy", "mlp_accuracy_side_by_side.png"),
     ):
-        figure, axis = plt.subplots(figsize=(8, 5))
-        for model_name, history in histories.items():
+        figure, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
+
+        for axis, (model_name, history) in zip(axes, histories.items(), strict=True):
             epochs = [row["epoch"] for row in history]
-            axis.plot(epochs, [row[f"train_{metric}"] for row in history], label=f"{model_name} train")
-            axis.plot(epochs, [row[f"validation_{metric}"] for row in history], linestyle="--", label=f"{model_name} validation")
-        axis.set_xlabel("Epoch")
-        axis.set_ylabel(ylabel)
-        axis.set_title(f"MLP {ylabel.lower()} by epoch")
-        axis.grid(True, alpha=0.3)
-        axis.legend()
-        figure.tight_layout()
-        figure.savefig(RESULTS_DIR / filename, dpi=150)
+            axis.plot(
+                epochs,
+                [row[f"train_{metric}"] for row in history],
+                color="#3973B7",
+                linewidth=2,
+                marker="o",
+                markersize=3,
+                label="Training",
+            )
+            axis.plot(
+                epochs,
+                [row[f"validation_{metric}"] for row in history],
+                color="#D95F02",
+                linewidth=2,
+                marker="o",
+                markersize=3,
+                linestyle="--",
+                label="Validation",
+            )
+            axis.set_title(model_name, fontsize=12)
+            axis.set_xlabel("Epoch")
+            axis.grid(True, alpha=0.3)
+            axis.legend(loc="upper right" if metric == "loss" else "lower right")
+
+        axes[0].set_ylabel(ylabel)
+        figure.suptitle(
+            f"Baseline and Improved MLP {ylabel} Curves",
+            fontsize=14,
+        )
+        figure.tight_layout(rect=(0, 0, 1, 0.94))
+        figure.savefig(RESULTS_DIR / filename, dpi=180, bbox_inches="tight")
         plt.close(figure)
+
+
+def plot_prediction_examples() -> None:
+    names = ("baseline", "improved")
+    figure, axes = plt.subplots(1, 2, figsize=(15, 8.2))
+
+    for axis, model_name in zip(axes, names, strict=True):
+        image_path = RESULTS_DIR / f"{model_name}_mlp_predictions.png"
+        if not image_path.is_file():
+            raise FileNotFoundError(f"Missing prediction examples: {image_path}")
+
+        example_image = Image.open(image_path).convert("RGB")
+        axis.imshow(example_image)
+        title = "Baseline MLP" if model_name == "baseline" else "Improved MLP"
+        axis.set_title(f"{title}: Correct and Misclassified Examples", fontsize=12)
+        axis.axis("off")
+
+    figure.suptitle(
+        "MNIST Prediction Examples with Actual and Predicted Labels",
+        fontsize=14,
+    )
+    figure.tight_layout(rect=(0, 0, 1, 0.94), w_pad=1.0)
+    figure.savefig(
+        RESULTS_DIR / "mlp_prediction_examples_side_by_side.png",
+        dpi=180,
+        bbox_inches="tight",
+    )
+    plt.close(figure)
 
 
 def main() -> None:
@@ -89,6 +144,7 @@ def main() -> None:
     with (RESULTS_DIR / "mlp_comparison.json").open("w", encoding="utf-8") as output_file:
         json.dump(comparison, output_file, indent=2)
     plot_histories(histories)
+    plot_prediction_examples()
 
     print("Validation-based comparison (test set not used):")
     for name, metrics in comparison.items():
@@ -101,7 +157,7 @@ def main() -> None:
             f"(epoch {metrics['best_validation_accuracy_epoch']}), "
             f"gap at best-loss checkpoint={gap_percent:.2f} percentage points"
         )
-    print("Saved results/mlp_comparison.json and the two MLP curve plots.")
+    print("Saved results/mlp_comparison.json and the MLP curve and prediction example plots.")
 
 
 if __name__ == "__main__":

@@ -4,7 +4,6 @@ import torch.nn as nn
 from torch.optim import Adam
 
 from baseline_mlp import (
-    BATCH_SIZE,
     EPOCHS,
     LEARNING_RATE,
     RESULTS_DIR,

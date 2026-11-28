@@ -3,36 +3,30 @@
 from __future__ import annotations
 
 import json
-import random
 import time
 from pathlib import Path
 from typing import Any
 
-import numpy as np
 import torch
 from torch import nn
 from torch.optim import Adam
 from torch.utils.data import DataLoader
 
-from phase1_data_exploration import SEED, create_data_loaders
 from models import BaselineMLP
+from phase1_data_exploration import (
+    BATCH_SIZE,
+    MNIST_MEAN,
+    MNIST_STD,
+    SEED,
+    create_data_loaders,
+    seed_everything,
+)
 
-
-BATCH_SIZE = 128
 LEARNING_RATE = 0.001
 EPOCHS = 15
 RESULTS_DIR = Path("results")
 CHECKPOINT_PATH = RESULTS_DIR / "baseline_mlp_best.pt"
 HISTORY_PATH = RESULTS_DIR / "baseline_mlp_history.json"
-
-
-def seed_everything(seed: int = SEED) -> None:
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
-    torch.use_deterministic_algorithms(True, warn_only=True)
 
 
 def select_device() -> torch.device:
@@ -118,8 +112,8 @@ def train_model(
         "learning_rate": LEARNING_RATE,
         "epochs": epochs,
         "seed": SEED,
-        "normalization_mean": 0.1307,
-        "normalization_std": 0.3081,
+        "normalization_mean": MNIST_MEAN,
+        "normalization_std": MNIST_STD,
     }
 
     for epoch in range(1, epochs + 1):
@@ -172,7 +166,11 @@ def main() -> None:
 
     train_loader, validation_loader, _test_loader = create_data_loaders()
     model = BaselineMLP().to(device)
-    trainable_parameters = sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
+    trainable_parameters = sum(
+        parameter.numel()
+        for parameter in model.parameters()
+        if parameter.requires_grad
+    )
     print(f"Trainable parameters: {trainable_parameters:,}")
 
     optimizer = Adam(model.parameters(), lr=LEARNING_RATE)

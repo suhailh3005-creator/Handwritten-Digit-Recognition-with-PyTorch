@@ -54,7 +54,7 @@ class MNISTDataset(Dataset[tuple[Tensor, Tensor]]):
         return image_tensor, label_tensor
 
 
-def show_samples(dataset: MNIST, count: int = 25) -> None:
+def show_samples(dataset: MNIST) -> None:
     """Plot a small grid of training examples."""
     figure, axes = plt.subplots(5, 5, figsize=(8, 8))
     for index, axis in enumerate(axes.flat):
